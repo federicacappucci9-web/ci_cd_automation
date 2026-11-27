@@ -1,0 +1,26 @@
+name: ROS Noetic CI
+
+on:
+  push:
+    branches: [ development ]
+  pull_request:
+    branches: [ master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-20.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up ROS Noetic Environment
+        uses: ros-tooling/action-setup-ros@v0.7
+        with:
+          required-ros-distributions: noetic
+
+      - name: Build ROS Workspace
+        uses: ros-tooling/action-ros-ci@0.3
+        with:
+          package-name: beginner_tutorials
+          target-ros-distro: noetic
