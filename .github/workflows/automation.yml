@@ -20,7 +20,7 @@ jobs:
           required-ros-distributions: noetic
 
       - name: Build ROS Workspace
-        uses: ros-tooling/action-ros-ci@v0.2
+        uses: ros-tooling/setup-ros-docker
         with:
           package-name: beginner_tutorials
           target-ros-distro: noetic
