@@ -21,11 +21,11 @@ int main(int argc, char **argv)
     std::stringstream ss;
     ss << "C++ Node pronto per il colloquio! - " << count++;
     msg.data = ss.str();
-
     ROS_INFO("%s", msg.data.c_str());
 
     pub.publish(msg);
 
+    variabile_fail =123;
     ros::spinOnce();
     loop_rate.sleep();
   }
