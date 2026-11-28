@@ -10,14 +10,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: ros:noetic-ros-base
-
+      image: ubuntu:focal
+      
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Ros
+	uses: ros-tooling/setup-ros@v0.7
+	with:
+	      required-ros-distribution: noetic	
+
       - name: Build ROS Workspace
-        uses: ros-tooling/action-ros-ci@v0.2
+        uses: ros-tooling/action-ros-ci@v0.3
         with:
-          package-name: beginner_tutorial
+          package-name: beginners_tutorial
           target-ros1-distro: noetic
