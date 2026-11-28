@@ -22,5 +22,5 @@ jobs:
       - name: Build ROS Workspace
         uses: ros-tooling/action-ros-ci@v0.3
         with:
-          package-name: beginners_tutorial
+          package-name: beginner_tutorials
           target-ros1-distro: noetic
