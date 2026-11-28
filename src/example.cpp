@@ -25,7 +25,7 @@ int main(int argc, char **argv)
 
     pub.publish(msg);
 
-    variabile_fail =123;
+    
     ros::spinOnce();
     loop_rate.sleep();
   }
