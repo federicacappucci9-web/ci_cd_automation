@@ -1,7 +1,7 @@
 name: Auto Tag and Push to GHCR
 
 on:
-  push:
+  pull_request:
     branches:
       [master]    # Si attiva automaticamente al merge su master
 
