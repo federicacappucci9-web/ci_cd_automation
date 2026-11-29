@@ -3,7 +3,7 @@ name: Release and Push to GHCR
 on:
   pull_request:
   branches:
-      ["main"]
+      ["master"]
     tags:
       - 'v*' # Si attiva solo sui tag di versione (es. v1.0.0)
 
