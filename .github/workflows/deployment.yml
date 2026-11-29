@@ -1,0 +1,40 @@
+name: ROS Noetic CI (Merge Check)
+
+on:
+  pull_request:
+    branches:
+      - master    # Si attiva ogni volta che apri o aggiorni una PR verso master
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    # Esegue tutto direttamente dentro il container ufficiale di ROS Noetic
+    container:
+      image: ros:noetic-ros-base
+
+    steps:
+      - name: Scarica il codice (simulazione merge)
+        uses: actions/checkout@v4
+
+      - name: Prepara il workspace Catkin
+        run: |
+          mkdir -p /root/catkin_ws/src
+          cp -r $GITHUB_WORKSPACE/* /root/catkin_ws/src/
+
+      - name: Installa dipendenze ROS
+        run: |
+          apt-get update
+          rosdep update
+          rosdep install --from-paths /root/catkin_ws/src --ignore-src -r -y
+
+      - name: Compila il codice (catkin_make)
+        run: |
+          source /opt/ros/noetic/setup.bash
+          cd /root/catkin_ws
+          catkin_make
+
+      - name: Esegui i test (opzionale, se hai test unitari)
+        run: |
+          source /opt/ros/noetic/setup.bash
+          cd /root/catkin_ws
+          catkin_make run_tests && catkin_test_results
