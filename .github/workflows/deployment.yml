@@ -1,40 +1,54 @@
-name: ROS Noetic CI (Merge Check)
+name: Auto Tag and Push to GHCR
 
 on:
-  pull_request:
+  push:
     branches:
-      - master    # Si attiva ogni volta che apri o aggiorni una PR verso master
+      [master]    # Si attiva automaticamente al merge su master
 
 jobs:
-  build-and-test:
+  deploy-and-tag:
     runs-on: ubuntu-latest
-    # Esegue tutto direttamente dentro il container ufficiale di ROS Noetic
-    container:
-      image: ros:noetic-ros-base
+    permissions:
+      contents: write   # FONDAMENTALE: serve per permettere all'Action di scrivere/creare il tag nel repository
+      packages: write   # Per scrivere su GHCR
 
     steps:
-      - name: Scarica il codice (simulazione merge)
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: '0' # Necessario per leggere la history dei tag precedenti
 
-      - name: Prepara il workspace Catkin
-        run: |
-          mkdir -p /root/catkin_ws/src
-          cp -r $GITHUB_WORKSPACE/* /root/catkin_ws/src/
+      # 1. GENERAZIONE AUTOMATICA DEL TAG
+      - name: Bump version and push tag
+        id: tagger
+        uses: anothrNick/github-tag-action@1.71.0 # Un'azione standard molto usata per i tag automatici
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BUMP: patch # Scegli se incrementare 'patch' (1.0.X), 'minor' (1.X.0) o 'major' (X.0.0) ad ogni merge
+          WITH_V: true        # Aggiunge la 'v' iniziale (es. v1.0.2)
 
-      - name: Installa dipendenze ROS
-        run: |
-          apt-get update
-          rosdep update
-          rosdep install --from-paths /root/catkin_ws/src --ignore-src -r -y
+      - name: Log in to the Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Compila il codice (catkin_make)
-        run: |
-          source /opt/ros/noetic/setup.bash
-          cd /root/catkin_ws
-          catkin_make
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            # Usa il tag appena generato in automatico dall'azione precedente
+            type=raw,value=${{ steps.tagger.outputs.new_tag }}
+            type=raw,value=latest
 
-      - name: Esegui i test (opzionale, se hai test unitari)
-        run: |
-          source /opt/ros/noetic/setup.bash
-          cd /root/catkin_ws
-          catkin_make run_tests && catkin_test_results
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
