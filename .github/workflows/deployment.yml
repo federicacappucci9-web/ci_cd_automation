@@ -3,7 +3,7 @@ name: ROS Noetic CI (Merge Check)
 on:
   pull_request:
     branches:
-      - master    # Si attiva ogni volta che apri o aggiorni una PR verso master
+      [master]    # Si attiva ogni volta che apri o aggiorni una PR verso master
 
 jobs:
   build-and-test:
