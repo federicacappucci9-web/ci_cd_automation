@@ -1,11 +1,11 @@
 name: Release and Push to GHCR
-
 on:
-  pull_request:
-  branches:
-      ["master"]
-    tags:
-      - 'v*' # Si attiva solo sui tag di versione (es. v1.0.0)
+    pull_request:
+      branches:
+        ["master"]
+    push:
+        tags:
+        - 'v*' # Si attiva solo sui tag di versione (es. v1.0.0)
 
 jobs:
   deploy-docker:
